@@ -1,0 +1,33 @@
+# Environment variables
+.env
+**/.env
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+build/
+
+# Database
+*.db
+*.sqlite3
+
+# Uploaded documents
+uploads/
+
+# OS
+.DS_Store
+Thumbs.db
+
+refernce_design/
+multilingual_page
+sample_paper.pdf
+visual_direction.md
+.github/
