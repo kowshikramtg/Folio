@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-label="Folio. Read. Understand. Connect. Remember.">
+  <rect width="1200" height="320" rx="6" fill="#ebcb7c"/>
+  <rect x="62" y="56" width="1090" height="220" rx="4" fill="#d9ac56"/>
+  <rect x="48" y="42" width="1090" height="220" rx="4" fill="#fdf8ea"/>
+  <g transform="translate(96 82) scale(2.1)">
+    <path fill="#d8ac45" d="M9 7h18v22H9z"/>
+    <path fill="#fdf8ea" stroke="#1d1a14" stroke-width="1.6" d="M5 3h13l5 5v17H5z"/>
+    <path fill="#1d1a14" d="M18 3l5 5h-5z"/>
+  </g>
+  <text x="178" y="134" font-family="Newsreader, Georgia, 'Times New Roman', serif" font-style="italic" font-weight="600" font-size="62" fill="#1d1a14">Folio</text>
+  <rect x="462" y="180" width="176" height="46" fill="#e3f07a"/>
+  <text x="96" y="216" textLength="108" lengthAdjust="spacingAndGlyphs" font-family="Newsreader, Georgia, 'Times New Roman', serif" font-size="40" fill="#1d1a14">Read.</text>
+  <text x="222" y="216" textLength="224" lengthAdjust="spacingAndGlyphs" font-family="Newsreader, Georgia, 'Times New Roman', serif" font-size="40" fill="#1d1a14">Understand.</text>
+  <text x="470" y="216" textLength="160" lengthAdjust="spacingAndGlyphs" font-family="Newsreader, Georgia, 'Times New Roman', serif" font-size="40" fill="#1d1a14">Connect.</text>
+  <text x="656" y="216" textLength="200" lengthAdjust="spacingAndGlyphs" font-family="Newsreader, Georgia, 'Times New Roman', serif" font-size="40" fill="#1d1a14">Remember.</text>
+</svg>

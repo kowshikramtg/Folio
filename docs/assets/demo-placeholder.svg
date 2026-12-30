@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-label="Demo video coming soon. Open the storyboard.">
+  <rect x="14" y="14" width="1186" height="406" rx="4" fill="#d9ac56"/>
+  <rect width="1186" height="406" rx="4" fill="#fdf8ea"/>
+  <circle cx="593" cy="160" r="54" fill="#1d1a14"/>
+  <path d="M576 132l48 28-48 28z" fill="#fdf8ea"/>
+  <text x="593" y="272" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="38" fill="#1d1a14">The 60-second walkthrough is on its way</text>
+  <text x="593" y="318" text-anchor="middle" font-family="'Instrument Sans', Segoe UI, sans-serif" font-size="20" fill="#6b6250">Until then, this link opens the recording storyboard</text>
+</svg>
