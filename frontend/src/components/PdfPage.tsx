@@ -6,15 +6,15 @@ import type { Highlight, Paragraph } from '../lib/types';
 
 pdfjs.GlobalWorkerOptions.workerSrc = worker;
 
-export function usePdf(docId: number) {
+export function usePdf(docId: number, url = `/api/documents/${docId}/file`) {
   const [pdf, setPdf] = useState<pdfjs.PDFDocumentProxy | null>(null);
   const [error, setError] = useState('');
   useEffect(() => {
     setPdf(null);
-    const task = pdfjs.getDocument({ url: `/api/documents/${docId}/file`, httpHeaders: { Authorization: `Bearer ${token.get()}` } });
+    const task = pdfjs.getDocument({ url, httpHeaders: { Authorization: `Bearer ${token.get()}` } });
     task.promise.then(setPdf).catch((e) => e?.name !== 'AbortException' && setError('The PDF could not be loaded.'));
     return () => void task.destroy();
-  }, [docId]);
+  }, [url]);
   return { pdf, error };
 }
 

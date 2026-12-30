@@ -12,11 +12,36 @@
 - **Visualisations:** concept map, tree (React Flow), flowchart (Mermaid), comparison table, chart (Recharts); validated JSON only.
 - **Knowledge Check:** questions from studied paragraphs only, text or voice answers, three scores, misconceptions, evidence links.
 
+## Study Rooms (30 Dec 2026)
+Design: `docs/STUDY_ROOMS.md`.
+
+- **Phase 1:** user search, friend requests, presence, private chat, unread badges, rooms, invite codes, friend invites, roles, realtime chat.
+- **Phase 2:** shared documents, images and notes, preview, paragraph discussion, voice messages, room search.
+- **Phase 3:** room-scoped retrieval, cited answers, tests, summaries, concept maps and flowcharts, confirm-before-copy.
+- **Phase 4:** WebRTC mesh call, mute, leave, active speakers, spoken AI answers heard by all, reconnection.
+- **Phase 5:** access-control tests, browser tests, mobile layout.
+
+Test results:
+- `tests/rooms_test.py`: all checks passed with real Sarvam calls (friends, access control, sockets, signalling, sharing, room AI).
+- Headless Edge: two users through chat, sharing, AI, live call with audio received on both sides, reconnect and 390 px layout; three-way call checked separately.
+- `tests/delete_race.py`, the original smoke test and the reading-app walkthrough pass after the changes.
+- **Not tested:** calls between separate devices or networks, real microphones and speakers, more than three participants.
+
+Limitations:
+- Folio joins calls by push-to-ask (**Ask Folio**). It is not an always-listening audio participant.
+- No TURN server; other devices need HTTPS for the microphone.
+- One server process: presence and rate limits are held in memory.
+- Inviting a friend adds them straight away; they can leave.
+- Private conversations are not searchable. Room history loads the latest 300 messages.
+- Voice messages are limited to 29 s. Recordings from deleted rooms stay on disk.
+- Sharing a note shares its text and quotes, not its recording.
+- Opening a shared document does not count towards reading progress.
+
 ## In progress
 Nothing.
 
 ## Remaining
-- Study Rooms and avatar (P2): intentionally not built, no placeholder UI.
+- Avatar (P2): not built.
 - Deployment.
 
 ## Known limitations

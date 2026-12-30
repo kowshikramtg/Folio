@@ -35,4 +35,4 @@ def login(body: Login, db: Session = Depends(get_db)):
 
 @router.get("/me")
 def me(u: User = Depends(current_user)):
-    return {"name": u.name, "email": u.email}
+    return {"id": u.id, "name": u.name, "email": u.email}

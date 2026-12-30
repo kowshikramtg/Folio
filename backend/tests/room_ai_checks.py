@@ -1,0 +1,40 @@
+# Executed inside rooms_test.py: uses its users a, b, room, doc, shares and helpers.
+def ask(h, q, **kw):
+    r = call(h, "POST", f"/rooms/{room}/ai", json={"question": q, **kw})
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+r = ask(b, "What is layering and why does it slow investigators?")
+allowed = {share["id"], nshare["id"]}
+check("AI answers with citations", r["extra"]["sources"] and {s["share_id"] for s in r["extra"]["sources"]} <= allowed, r)
+check("citation has page and paragraph", any(s.get("page") and s.get("paragraph") for s in r["extra"]["sources"]), r["extra"])
+print("    ", r["body"][:220].replace("\n", " "))
+r = ask(b, "What is Asha's secret pass phrase for the garden shed?")
+check("AI cannot see unshared documents", "walrus" not in r["body"].lower(), r["body"])
+r = ask(a, "Create a 3-question test from the documents shared here.")
+quiz_ = r["extra"].get("quiz", [])
+check("AI writes a test", 1 <= len(quiz_) <= 3 and all(len(q["options"]) == 4 and q["source"]["share_id"] in allowed for q in quiz_), r)
+r = ask(a, "Create a concept map from the shared material.")
+check("AI draws a concept map", r["extra"].get("visual", {}).get("type") == "concept_map", r)
+r = ask(b, "Summarise today's discussion.")
+check("AI summarises discussion", len(r["body"]) > 40, r)
+print("    ", r["body"][:220].replace("\n", " "))
+r = ask(a, "Copy the part about banks flagging transfers from Bharat's note into my notes.")
+act = r["extra"].get("action")
+check("copy is only proposed", act and "warning sign" in act["excerpt"], r)
+before = len(call(a, "GET", "/notes").json())
+if act:
+    check("others cannot confirm it", call(b, "POST", f"/rooms/{room}/ai/actions/{act['id']}").status_code == 404)
+    check("nothing saved before confirm", len(call(a, "GET", "/notes").json()) == before)
+    check("requester confirms", call(a, "POST", f"/rooms/{room}/ai/actions/{act['id']}").status_code == 200)
+    mine = call(a, "GET", "/notes").json()
+    check("copied into own notes with attribution", len(mine) == before + 1 and "Copied from Bharat" in mine[0]["body"], mine)
+    check("cannot run twice", call(a, "POST", f"/rooms/{room}/ai/actions/{act['id']}").status_code == 409)
+r = ask(a, "Explain what a mule account is.", language="kn-IN")
+check("AI answers in Kannada", any("\u0c80" <= ch <= "\u0cff" for ch in r["body"]), r["body"])
+call(a, "PATCH", f"/rooms/{room}/shares/{share['id']}", json={"for_ai": False})
+call(a, "PATCH", f"/rooms/{room}/shares/{nshare['id']}", json={"for_ai": False})
+r = ask(a, "What is layering?")
+check("AI off means no access", "Nothing is shared for AI" in r["body"], r["body"])
+check("outsider cannot use room AI", call(x, "POST", f"/rooms/{room}/ai", json={"question": "hi"}).status_code == 404)

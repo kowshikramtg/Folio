@@ -21,6 +21,8 @@ def start(doc_id: int, force_ocr_pages: list[int] | None = None) -> None:
 def index_document(doc_id: int) -> None:
     with SessionLocal() as db:
         doc = db.get(Document, doc_id)
+        if not doc:  # deleted before indexing began
+            return
         rows = db.scalars(select(Paragraph).where(Paragraph.document_id == doc_id, Paragraph.embedding.is_(None))).all()
         try:
             for i in range(0, len(rows), 32):
@@ -32,6 +34,10 @@ def index_document(doc_id: int) -> None:
             doc.indexed = True
             doc.status_detail = doc.status_detail.split(" | Search index")[0]
         except Exception as e:
+            db.rollback()
+            doc = db.get(Document, doc_id, populate_existing=True)
+            if not doc:  # deleted while we were indexing it
+                return
             log.exception("indexing failed")
             doc.indexed = False
             doc.status_detail = f"{doc.status_detail.split(' | Search index')[0]} | Search index failed: {e}"
@@ -42,7 +48,8 @@ def _run(doc_id: int, force: list[int] | None) -> None:
     with SessionLocal() as db:
         doc = db.get(Document, doc_id)
         try:
-            pdf = fitz.open(config.DOCS / doc.stored)
+            # read into memory so no file handle stays open (Windows cannot delete an open file)
+            pdf = fitz.open(stream=(config.DOCS / doc.stored).read_bytes(), filetype="pdf")
             doc.page_count = len(pdf)
             doc.status, doc.status_detail = "processing", "Extracting text"
             db.commit()
@@ -75,8 +82,10 @@ def _run(doc_id: int, force: list[int] | None) -> None:
             doc.status_detail = warning if number else (warning or "No readable text found")
             db.commit()
         except Exception as e:
-            log.exception("processing failed")
             db.rollback()
+            if not db.get(Document, doc_id, populate_existing=True):
+                return  # deleted while processing
+            log.exception("processing failed")
             doc.status, doc.status_detail = "failed", str(e)[:400]
             db.commit()
             return

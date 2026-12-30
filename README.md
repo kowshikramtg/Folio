@@ -9,6 +9,7 @@
 <p align="center">
   <a href="#product-tour">Product tour</a> ·
   <a href="#what-folio-does">Features</a> ·
+  <a href="#study-rooms">Study rooms</a> ·
   <a href="#sarvam-ai-inside">Sarvam AI</a> ·
   <a href="#architecture">Architecture</a> ·
   <a href="#run-it-locally">Run it</a>
@@ -102,6 +103,28 @@ Questions are written only from paragraphs you have studied. Answer by typing, o
 
 A paragraph is credited only while it sits in the central band of a visible tab, with activity in the last 90 seconds. It counts once the accumulated time reaches about one second for every five words (at least 3, at most 20 seconds). This is an on-screen heuristic, not eye tracking.
 
+## Study rooms
+
+Learn together, with a tutor that knows only what the group chose to show it.
+
+- **Friends and private chat.** Friend requests, online status and unread badges.
+- **Rooms.** Invitation codes or direct invites, owner and moderator roles, realtime text and voice messages.
+- **Shared shelf.** Share documents and notes, preview them, discuss a specific paragraph and search the room.
+- **Folio AI in the room.** Cited answers, multiple-choice tests, summaries, concept maps and flowcharts, in the chosen language. Copying from a friend's note into yours always asks you to confirm first.
+- **Voice calls.** WebRTC audio for up to six people, with mute and active-speaker display. Tap **Ask Folio** to put a spoken question to the AI; everyone on the call hears the answer.
+
+The room AI reads only items shared into that room with **Folio may use it** ticked, plus the room's discussion. It never reads anyone's library. Removing a share, or leaving the room, ends access.
+
+### Calling from another computer
+
+Browsers allow microphone use only on secure pages. `http://localhost` qualifies, so two browser windows on one machine work as they are. For other devices, serve Folio over HTTPS:
+
+```bash
+python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --ssl-keyfile key.pem --ssl-certfile cert.pem
+```
+
+Use a certificate the other devices trust (for example one made with [mkcert](https://github.com/FiloSottile/mkcert)), and keep the key out of the repository. Audio travels directly between browsers. Across strict networks you also need a TURN server, set through `ICE_SERVERS`.
+
 ## Sarvam AI inside
 
 Every call is made by the backend (`backend/app/services/sarvam/`) with a single `SARVAM_API_KEY`. The key never reaches the browser.
@@ -127,6 +150,8 @@ flowchart LR
   API --> FS[("Local files<br>documents, audio")]
   API --> PDF["PyMuPDF<br>paragraph extraction"]
   API --> S["Sarvam APIs"]
+  UI <-->|"WebSocket: chat, presence,<br>call signalling"| API
+  UI <-.->|"WebRTC audio"| UI2["Other members"]
 ```
 
 1. **Ingest.** PDF text is split into numbered paragraphs with their positions on the page. Pages without usable text go to Sarvam Document AI. Paragraphs are then embedded.
@@ -197,6 +222,8 @@ Set these in `backend/.env`, which Git ignores.
 | `SARVAM_API_KEY` | Yes | Used for every Sarvam service |
 | `JWT_SECRET` | No | Signs sessions. Generated and stored in `backend/uploads/` when unset |
 | `DATABASE_URL` | No | SQLAlchemy URL. Defaults to `backend/folio.db` |
+| `FOLIO_DATA` | No | Folder for uploads and recordings. Defaults to `backend/uploads` |
+| `ICE_SERVERS` | No | JSON list of WebRTC ICE servers. Defaults to Google's public STUN server |
 
 ## Limitations
 
@@ -205,7 +232,7 @@ Set these in `backend/.env`, which Git ignores.
 - Speech highlighting follows sentences, not individual words.
 - OCR jobs are submitted as English, so scans in other languages may read less accurately.
 - Model feedback and explanations can be wrong. Check them against the linked passages.
-- Study rooms and collaboration are not built.
+- Study rooms run on a single server process, and calls are limited to six people.
 
 See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) for the full list and test coverage.
 
@@ -222,6 +249,8 @@ Issues and pull requests are welcome.
 ```powershell
 cd backend
 .\.venv\Scripts\python tests\smoke.py http://127.0.0.1:8000 C:\path\to\paper.pdf
+.\.venv\Scripts\python tests\rooms_test.py     # Study Rooms, on a temporary database
+.\.venv\Scripts\python tests\delete_race.py
 ```
 
 Please never include API keys, databases or private documents in a commit or an issue.

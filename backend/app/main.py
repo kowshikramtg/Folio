@@ -6,10 +6,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from sqlalchemy import select
 
-from .api import assistant, auth, checks, documents, notes, speech, visuals
+from .api import assistant, auth, checks, documents, notes, realtime, room_ai, rooms, social, speech, visuals
 from .core import config
 from .core.db import Base, SessionLocal, engine
 from .models import models
+from .models import rooms as room_models  # noqa: F401  (registers tables)
 from .services.sarvam.client import SarvamError
 
 mimetypes.add_type("text/javascript", ".mjs")  # Windows registry may not know .mjs
@@ -31,7 +32,7 @@ def sarvam_error(_: Request, e: SarvamError):
     return JSONResponse({"detail": str(e)}, status_code=e.status)
 
 
-for r in (auth, documents, notes, assistant, speech, checks, visuals):
+for r in (auth, documents, notes, assistant, speech, checks, visuals, social, rooms, room_ai, realtime):
     app.include_router(r.router, prefix="/api")
 
 
