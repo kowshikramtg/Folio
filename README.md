@@ -1,17 +1,6 @@
 <p align="center">
   <img src="docs/assets/folio-banner.svg" alt="Folio. Read. Understand. Connect. Remember." width="100%">
 </p>
-
-<p align="center">
-  <a href="https://www.youtube.com/watch?v=jUZyMDhDsAo">
-    <img src="docs/assets/folio-demo.gif" alt="Animated preview of Folio: explaining a selected passage and a figure, drawing a comparison table and joining a study room call. Opens the full demo on YouTube." width="100%">
-  </a>
-  <br>
-  <a href="https://www.youtube.com/watch?v=jUZyMDhDsAo"><strong>Watch the full demo on YouTube</strong></a>
-  <br>
-  <sub>Document shown: Vaswani et al., <a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a></sub>
-</p>
-
 <h3 align="center">A multilingual, voice-first reading studio that knows what you have actually read.</h3>
 
 <p align="center">
@@ -25,6 +14,17 @@
 Most document assistants treat everything you upload as something you know. **Folio doesn't.**
 
 It keeps a reading trail, paragraph by paragraph. When an answer sits in a section you haven't reached, Folio says so, marks the source **not read yet** and offers to take you there. Built for students, researchers and professionals, and powered by [Sarvam AI](https://www.sarvam.ai) for English and Indian languages.
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=jUZyMDhDsAo">
+    <img src="docs/assets/folio-demo.gif" alt="Animated preview of Folio: explaining a selected passage and a figure, drawing a comparison table and joining a study room call. Opens the full demo on YouTube." width="100%">
+  </a>
+  <br>
+  <a href="https://www.youtube.com/watch?v=jUZyMDhDsAo"><strong>Watch the full demo on YouTube</strong></a>
+  <br>
+  <sub>Document shown: Vaswani et al., <a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a></sub>
+</p>
+
 
 ## What you can do
 
