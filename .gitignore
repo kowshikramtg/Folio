@@ -23,7 +23,6 @@ build/
 
 # Uploaded documents
 uploads/
-frontend/dist/
 *.tsbuildinfo
 
 # Logs
@@ -33,11 +32,13 @@ frontend/dist/
 .DS_Store
 Thumbs.db
 
-refernce_design/
-multilingual_page
-sample_paper.pdf
-visual_direction.md
-.github/
+# TLS keys and certificates (see "Voice calls from another computer")
+*.pem
+*.key
+*.pfx
 
-# Local hand-off folder; its images live in docs/assets
-folio-readme-assets/
+# Screen recordings
+*.mp4
+
+# Default input for tests/smoke.py
+sample_paper.pdf

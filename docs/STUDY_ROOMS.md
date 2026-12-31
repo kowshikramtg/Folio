@@ -1,47 +1,61 @@
-# Study Rooms: assessment and design
+# Study Rooms
 
-## Existing architecture (what gets reused)
-| Piece | Today | Reuse in rooms |
-|---|---|---|
-| Auth | JWT bearer, `current_user` | Same for REST; the WebSocket authenticates with the same token in its first message |
-| Database | SQLite + SQLAlchemy, `create_all` | **New tables only**; no existing column changes, so current data is untouched |
-| Documents | Upload, extraction, OCR, paragraphs, embeddings | A room upload is a normal upload followed by a share |
-| Ownership | Every query filters by `user_id` | Unchanged. Sharing is an explicit, revocable read grant |
-| Notes | Independent, embedded | Shared by reference, read-only to others |
-| AI | Sarvam chat, embeddings, language fallback, validated visuals | Room-scoped retrieval over shared items only |
-| Voice | Saaras STT, Bulbul TTS, `useRecorder` | Voice messages, spoken questions and answers |
+Private rooms where friends read, talk and ask questions about material they choose to share.
 
-## Database additions
-`friendships`, `rooms`, `room_members`, `room_shares`, `messages` (room or direct), `read_marks`, `ai_actions`.
+## Using a room
+1. Under **Study rooms**, find people by name or exact email and send a friend request.
+2. Create a room, then invite friends or give them the invitation code.
+3. Share documents or notes from the **Shared** panel. **Folio may use it** decides whether the room AI can read each item.
+4. Talk in **Together**, ask in **With Folio AI**, or join the voice call.
 
-## API and realtime
-- REST for every change (validated, persisted), under `/api/social` and `/api/rooms`.
-- One WebSocket per tab, `/api/ws`, for delivery: messages, presence, friend and room changes, call signalling, spoken AI answers.
-- On reconnect the client refetches, so nothing is lost if the socket drops.
-
-## Technology decisions
-- **FastAPI WebSockets**, already installed with `uvicorn[standard]`. No Redis or broker: one server process holds presence in memory.
-- **WebRTC mesh** for voice: audio flows browser to browser, the server only relays signalling. Suits study groups of up to about 6. A media server would cost far more memory and disk.
-- **AI in calls:** the server is not a WebRTC peer. A participant asks by voice, the server transcribes and answers, and every participant's browser speaks the same Bulbul audio.
-- **No new backend or frontend packages.**
+In a call, **Ask Folio** records a spoken question. The answer is posted in the room and read aloud to everyone on the call.
 
 ## Access rules
-1. Only members can see a room, its messages or its resources. Others get 404.
+1. Only members can see a room, its messages or its shared items. Others get `404`.
 2. A shared document or note is readable by members only while the share exists.
 3. Leaving or being removed deletes that member's shares.
-4. The room AI retrieves only from shares switched on for AI. It never reads anyone's library.
-5. The AI creates things only in the requester's own notes, and only after confirmation.
+4. The room AI retrieves only from shares switched on for AI, plus the room's discussion. It never reads anyone's library.
+5. Copying from a shared note creates a note only in the requester's account, and only after they confirm.
 
-## Phases
-1. Friends, rooms, invite codes, realtime chat.
-2. Shared documents and notes, preview, paragraph discussion, voice messages, search.
-3. Room AI: cited answers, tests, summaries, maps, confirmed actions.
-4. Live voice calls with AI participation.
-5. Access-control tests, browser tests, mobile layout, documentation.
+Roles are owner, moderator and member. Owners and moderators can remove members and control who may share.
 
-## Infrastructure
-Microphones need a secure page: `localhost` works, other devices need HTTPS.
-Across different networks WebRTC needs STUN (default: Google's public server, set `ICE_SERVERS` to change) and, behind strict NATs, a TURN server, which is not provided.
+## How it works
 
-## Setup
-No new packages. New tables are created automatically when the server starts. After updating, rebuild the frontend (`npm run build`) and restart the backend. See the README for HTTPS and `ICE_SERVERS`.
+| Concern | Approach |
+|---|---|
+| Changes | REST under `/api/social` and `/api/rooms`, validated and persisted |
+| Delivery | One WebSocket per tab at `/api/ws`. Clients refetch after reconnecting |
+| Presence | Held in memory by a single server process |
+| Documents | A room upload is a normal upload followed by a share |
+| Room AI | The same Sarvam services as the reading studio, with retrieval limited to shared items |
+| Voice calls | WebRTC mesh: audio goes browser to browser, the server relays signalling only |
+| AI in calls | The server is not a WebRTC peer. Each browser plays the same generated speech |
+
+No Redis, message broker or media server is needed. A mesh suits small groups, so calls are limited to six people.
+
+Code: `backend/app/api/` (`social.py`, `rooms.py`, `room_ai.py`, `realtime.py`), `backend/app/models/rooms.py` and `frontend/src/lib/live.tsx`.
+
+## Data model
+`friendships`, `rooms`, `room_members`, `room_shares`, `messages` (room or direct), `read_marks` and `ai_actions`. Tables are created when the server starts.
+
+## WebSocket protocol
+The first message must be `{"token": "<JWT>"}`. A bad or missing token closes the socket with code `4401`. The server replies with `ready`, giving the connection's peer ID and ICE servers.
+
+| Client sends | Purpose |
+|---|---|
+| `call.join`, `call.leave` | Enter or leave a room's voice call |
+| `call.mute` | Update the muted state shown to others |
+| `call.signal` | Pass an offer, answer or ICE candidate to another participant |
+| `call.hush` | Stop the AI's speech for everyone |
+| `ping` | Keep the connection alive |
+
+The server sends presence, message and room-change events, plus `call.*` and `ai.*` events for calls.
+
+The REST endpoints are listed in the interactive reference at `/docs` while the server runs.
+
+## Network requirements
+- Microphones need a secure page. `localhost` qualifies; other devices need HTTPS.
+- Across networks, WebRTC needs STUN. The default is Google's public server; set `ICE_SERVERS` to change it.
+- Strict NATs also need a TURN server, which is not provided.
+
+See also [limitations and test coverage](LIMITATIONS.md) and the [setup instructions](../README.md#get-started).
